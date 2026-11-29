@@ -1,0 +1,20 @@
+---
+description: Secrets stay out of the repo, logs, and prompts
+alwaysApply: true
+---
+
+# Security
+
+- Do not open, print, or commit `.env` files, private keys, or tokens.
+- Do not put credentials in source, tests, logs, CI output, or prompts.
+- If a secret was exposed, stop and tell the owner. Do not rewrite history unless the owner asks.
+
+```bash
+# Bad: the secret lands in the log.
+echo "connecting with $DATABASE_URL"
+
+# Good: say what happened, not the secret.
+echo "connecting to the database"
+```
+
+`.gitignore` ignores `.env` and key files. That is not permission to read them. If `scripts/agent-ci.sh` fails because a package manifest is unwired, fix the script. Do not bypass it with `|| true`.

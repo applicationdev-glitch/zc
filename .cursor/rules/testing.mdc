@@ -1,0 +1,19 @@
+---
+description: Tests are required and may not be weakened
+alwaysApply: true
+---
+
+# Testing
+
+- Add or update tests in the same change as the behavior they cover.
+- Do not skip, delete, or weaken a test to make a run pass. That includes `.skip`, `.only`, `xit`, and commenting out an assertion.
+- Run the issue's `TEST_COMMAND`. Paste the real output in the pull request.
+- On this repo, `bash scripts/agent-ci.sh test` runs `tests/agent-ci-contract.sh`. CI shard `1/4` runs that contract. Other shards stay empty until a real suite is wired in `scripts/agent-ci.sh`.
+
+```bash
+# Bad: the assertion is gone, so the bug can ship.
+# it.skip("rejects an empty name", () => { ... })
+
+# Good: keep the test and fix the code.
+# it("rejects an empty name", () => { expect(create("")).toThrow() })
+```

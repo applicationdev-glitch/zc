@@ -1,0 +1,21 @@
+---
+description: Frontend rules, applied when UI files exist
+globs: frontend/**,web/**,src/components/**,src/app/**,**/*.tsx,**/*.jsx,**/*.vue,**/*.css
+alwaysApply: false
+---
+
+# Frontend
+
+No frontend code exists yet. This rule applies when matching files exist. Do not publish a website as part of agent setup.
+
+- Do not put tokens, private URLs, or secrets in client code, HTML, or CSS.
+- Keep a pull request to one surface. Split a large UI change.
+- Add or update a test for every behavior change.
+
+```tsx
+// Bad: the secret ships to the browser.
+const apiKey = "sk_live_example";
+
+// Good: the server holds the secret. The client calls your API.
+await fetch("/api/example");
+```

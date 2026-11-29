@@ -1,0 +1,11 @@
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519
+credentials.json
+node_modules/
+dist/
+.venv/
+__pycache__/
