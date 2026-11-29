@@ -1,0 +1,21 @@
+---
+description: Backend and migration rules, applied when backend files exist
+globs: backend/**,server/**,api/**,db/**,migrations/**
+alwaysApply: false
+---
+
+# Backend
+
+No backend code exists yet. This rule applies when matching files exist.
+
+- Keep each change small and covered by tests.
+- Migrations are additive. Add a new migration file. Never edit a migration that has already been applied.
+- Do not log request bodies, headers, cookies, or connection strings.
+
+```sql
+-- Bad: rewriting 20260101120000_create_users.sql after it was applied.
+-- Good: add 20260201120000_add_users_display_name.sql that only adds the new column.
+ALTER TABLE users ADD COLUMN display_name text;
+```
+
+Wire new install, lint, type-check, build, and test commands through `scripts/agent-ci.sh` in the same pull request that adds a manifest.

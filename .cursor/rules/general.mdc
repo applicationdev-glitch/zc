@@ -1,0 +1,23 @@
+---
+description: Binding rules for every agent working in this repository
+alwaysApply: true
+---
+
+# General
+
+This repository is agent-operated. There is no application code yet. Read `AGENTS.md` before changing anything.
+
+- One task = one branch = one pull request. Never push to `main`. Never force-push. Never merge your own pull request unless the owner says so.
+- Never skip, delete, or weaken a test to make it pass. Every change comes with tests.
+- Never read, print, or commit secrets or `.env` files. Never put credentials in code, logs, or prompts.
+- Database migrations are additive only. Never edit an applied migration.
+- Keep changes small (about 15 to 25 files). Split larger work.
+- Before saying "done": run the build, lint, type-check, and the tests you touched, paste the real output in the pull request, and check the CI check named `test` yourself. Never claim green without reading it.
+- If blocked, stop and write the exact blocker. Do not guess or work around these rules.
+
+```bash
+# Branch from main. One branch for this task. Do not push to main.
+git switch -c task/short-name
+```
+
+Commands and the folder layout are in `AGENTS.md`. Run those commands. Do not invent substitutes.

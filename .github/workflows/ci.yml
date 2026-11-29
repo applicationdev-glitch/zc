@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install:
+    name: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare cache directories
+        run: mkdir -p "$HOME/.npm" "$HOME/.cache/pip" "$HOME/.local/share/pnpm"
+      - name: Cache package installs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/pip
+            ~/.local/share/pnpm
+          key: agent-ci-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pyproject.toml', 'requirements.txt', 'go.sum', 'Cargo.lock') }}
+          restore-keys: |
+            agent-ci-${{ runner.os }}-
+      - name: Install
+        run: bash scripts/agent-ci.sh install
+
+  lint:
+    name: lint
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare cache directories
+        run: mkdir -p "$HOME/.npm" "$HOME/.cache/pip" "$HOME/.local/share/pnpm"
+      - name: Cache package installs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/pip
+            ~/.local/share/pnpm
+          key: agent-ci-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pyproject.toml', 'requirements.txt', 'go.sum', 'Cargo.lock') }}
+          restore-keys: |
+            agent-ci-${{ runner.os }}-
+      - name: Install
+        run: bash scripts/agent-ci.sh install
+      - name: Lint
+        run: bash scripts/agent-ci.sh lint
+
+  typecheck:
+    name: type-check
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare cache directories
+        run: mkdir -p "$HOME/.npm" "$HOME/.cache/pip" "$HOME/.local/share/pnpm"
+      - name: Cache package installs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/pip
+            ~/.local/share/pnpm
+          key: agent-ci-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pyproject.toml', 'requirements.txt', 'go.sum', 'Cargo.lock') }}
+          restore-keys: |
+            agent-ci-${{ runner.os }}-
+      - name: Install
+        run: bash scripts/agent-ci.sh install
+      - name: Type-check
+        run: bash scripts/agent-ci.sh typecheck
+
+  build:
+    name: build
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare cache directories
+        run: mkdir -p "$HOME/.npm" "$HOME/.cache/pip" "$HOME/.local/share/pnpm"
+      - name: Cache package installs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/pip
+            ~/.local/share/pnpm
+          key: agent-ci-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pyproject.toml', 'requirements.txt', 'go.sum', 'Cargo.lock') }}
+          restore-keys: |
+            agent-ci-${{ runner.os }}-
+      - name: Install
+        run: bash scripts/agent-ci.sh install
+      - name: Build
+        run: bash scripts/agent-ci.sh build
+
+  test-shard:
+    name: test-shard (${{ matrix.shard }})
+    needs: install
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/4", "2/4", "3/4", "4/4"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare cache directories
+        run: mkdir -p "$HOME/.npm" "$HOME/.cache/pip" "$HOME/.local/share/pnpm"
+      - name: Cache package installs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/pip
+            ~/.local/share/pnpm
+          key: agent-ci-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pyproject.toml', 'requirements.txt', 'go.sum', 'Cargo.lock') }}
+          restore-keys: |
+            agent-ci-${{ runner.os }}-
+      - name: Install
+        run: bash scripts/agent-ci.sh install
+      - name: Test shard
+        run: bash scripts/agent-ci.sh test --shard ${{ matrix.shard }}
+
+  test:
+    name: test
+    needs: test-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pass only when every test shard passed
+        shell: bash
+        run: |
+          set -euo pipefail
+          result="${{ needs.test-shard.result }}"
+          echo "test-shard result: ${result}"
+          if [[ "${result}" != "success" ]]; then
+            echo "The test gate passes only when every test shard succeeded."
+            exit 1
+          fi
+          echo "test gate: every test shard passed"
