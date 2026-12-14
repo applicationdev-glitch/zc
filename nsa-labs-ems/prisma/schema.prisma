@@ -1,0 +1,364 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Branch {
+  id        String   @id
+  nameEn    String
+  nameAr    String
+  addressEn String
+  addressAr String
+  phone     String
+  isHq      Boolean  @default(false)
+  units     Unit[]
+  devices   Device[]
+}
+
+model Unit {
+  id       String   @id
+  code     String
+  nameEn   String
+  nameAr   String
+  branchId String
+  branch   Branch   @relation(fields: [branchId], references: [id])
+  devices  Device[]
+  people   Person[]
+}
+
+model Category {
+  id      String        @id
+  nameEn  String
+  nameAr  String
+  devices Device[]
+  fields  CustomField[]
+}
+
+model CustomField {
+  id         String              @id @default(cuid())
+  categoryId String
+  key        String
+  labelEn    String
+  labelAr    String
+  fieldType  String
+  options    String              @default("")
+  category   Category            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  values     DeviceCustomValue[]
+
+  @@unique([categoryId, key])
+}
+
+model Person {
+  id          String             @id
+  nameEn      String
+  nameAr      String
+  role        String
+  unitId      String?
+  email       String
+  phone       String
+  unit        Unit?              @relation(fields: [unitId], references: [id])
+  assignments DeviceAssignment[]
+  trainings   TrainingRecord[]
+  failures    FailureReport[]    @relation("reporter")
+  issues      StockIssue[]       @relation("issuer")
+}
+
+model Device {
+  id                     String    @id
+  nameEn                 String
+  nameAr                 String
+  categoryId             String
+  unitId                 String
+  branchId               String
+  model                  String
+  serialNumber           String
+  manufacturer           String
+  agent                  String
+  agentPhone             String
+  engineerName           String
+  engineerPhone          String
+  receivingDate          DateTime
+  inServiceDate          DateTime
+  conditionOnReceipt     String
+  status                 String
+  criticality            String
+  functionality          String
+  location               String
+  purchasePrice          Float     @default(0)
+  purchaseDate           DateTime
+  usefulLifeYears        Int       @default(8)
+  warrantyStart          DateTime?
+  warrantyEnd            DateTime?
+  inHouseCostPerTest     Float?
+  sendOutPrice           Float?
+  testsPerMonth          Int?
+  retirementReason       String?
+  retirementRequestedAt  DateTime?
+  retirementRequestedBy  String?
+  retiredAt              DateTime?
+  retirementApprovedBy   String?
+  replacementReason      String?
+  replacementRequestedAt DateTime?
+  replacedAt             DateTime?
+  replacementApprovedBy  String?
+  replacedByDeviceId     String?
+  notes                  String    @default("")
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  category     Category            @relation(fields: [categoryId], references: [id])
+  unit         Unit                @relation(fields: [unitId], references: [id])
+  branch       Branch              @relation(fields: [branchId], references: [id])
+  customValues DeviceCustomValue[]
+  lifecycle    LifecycleRecord[]
+  manuals      Manual[]
+  failures     FailureReport[]
+  ppmPlans     PpmPlan[]
+  calibrations CalibrationPlan[]
+  trainings    TrainingRecord[]
+  issues       StockIssue[]
+  contracts    ContractDevice[]
+  assignments  DeviceAssignment[]
+}
+
+model DeviceCustomValue {
+  id       String      @id @default(cuid())
+  deviceId String
+  fieldId  String
+  value    String
+  device   Device      @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  field    CustomField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, fieldId])
+}
+
+model DeviceAssignment {
+  deviceId String
+  personId String
+  device   Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([deviceId, personId])
+}
+
+model LifecycleRecord {
+  id         String   @id @default(cuid())
+  deviceId   String
+  kind       String
+  date       DateTime
+  notes      String
+  attachment String   @default("")
+  recordedBy String
+  device     Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+}
+
+model Manual {
+  id        String @id @default(cuid())
+  deviceId  String
+  titleEn   String
+  titleAr   String
+  kind      String
+  summaryEn String @default("")
+  summaryAr String @default("")
+  bodyEn    String @default("")
+  bodyAr    String @default("")
+  device    Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+}
+
+model FailureReport {
+  id                       String    @id @default(cuid())
+  number                   String    @unique
+  deviceId                 String
+  reportedById             String
+  description              String
+  startTime                DateTime
+  operatorName             String
+  priority                 String
+  immediateAction          String
+  backupAvailable          Boolean
+  photoPath                String    @default("")
+  reportedToManufacturer   Boolean   @default(false)
+  reportedToManufacturerAt DateTime?
+  effectOnPatientResults   String    @default("")
+  patientResultsAction     String    @default("")
+  operatorsTrained         Boolean?
+  ncrNeeded                Boolean?
+  staffInjured             Boolean?
+  correctiveAction         String    @default("")
+  outOfServiceLabel        Boolean   @default(false)
+  serviceReportPath        String    @default("")
+  delayedResultsReport     String    @default("")
+  status                   String
+  confirmedWorkingAt       DateTime?
+  repairCost               Float     @default(0)
+  qcGate                   String    @default("NA")
+  qcNote                   String    @default("")
+  qcBy                     String    @default("")
+  qcAt                     DateTime?
+  chemistSignName          String?
+  chemistSignAt            DateTime?
+  biomedSignName           String?
+  biomedSignAt             DateTime?
+  doctorSignName           String?
+  doctorSignAt             DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  device                   Device    @relation(fields: [deviceId], references: [id])
+  reportedBy               Person    @relation("reporter", fields: [reportedById], references: [id])
+}
+
+model PpmPlan {
+  id            String          @id @default(cuid())
+  deviceId      String
+  frequency     String
+  responsible   String
+  checklistJson String          @default("[]")
+  anchorDate    DateTime
+  nextDue       DateTime
+  lastDone      DateTime?
+  device        Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  completions   PpmCompletion[]
+}
+
+model PpmCompletion {
+  id              String   @id @default(cuid())
+  planId          String
+  deviceId        String
+  completedAt     DateTime
+  completedByName String
+  notes           String   @default("")
+  checklistJson   String   @default("{}")
+  qcGate          String   @default("NA")
+  plan            PpmPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+}
+
+model CalibrationPlan {
+  id              String              @id @default(cuid())
+  deviceId        String
+  intervalMonths  Int
+  anchorDate      DateTime
+  nextDue         DateTime
+  lastDone        DateTime?
+  certificatePath String              @default("")
+  device          Device              @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  records         CalibrationRecord[]
+}
+
+model CalibrationRecord {
+  id              String          @id @default(cuid())
+  planId          String
+  deviceId        String
+  performedAt     DateTime
+  result          String
+  certificatePath String          @default("")
+  performedBy     String
+  notes           String          @default("")
+  plan            CalibrationPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+}
+
+model TrainingRecord {
+  id          String   @id @default(cuid())
+  personId    String
+  deviceId    String
+  trainedAt   DateTime
+  trainerName String
+  evaluation  String
+  score       Int
+  person      Person   @relation(fields: [personId], references: [id])
+  device      Device   @relation(fields: [deviceId], references: [id])
+}
+
+model InventoryItem {
+  id       String       @id @default(cuid())
+  sku      String
+  nameEn   String
+  nameAr   String
+  kind     String
+  lot      String
+  expiry   DateTime?
+  quantity Float
+  location String
+  unitCost Float        @default(0)
+  status   String
+  issues   StockIssue[]
+}
+
+model StockIssue {
+  id         String        @id @default(cuid())
+  itemId     String
+  deviceId   String
+  quantity   Float
+  unitCost   Float
+  totalCost  Float
+  issuedAt   DateTime
+  issuedById String
+  note       String        @default("")
+  item       InventoryItem @relation(fields: [itemId], references: [id])
+  device     Device        @relation(fields: [deviceId], references: [id])
+  issuedBy   Person        @relation("issuer", fields: [issuedById], references: [id])
+}
+
+model Contract {
+  id                  String           @id @default(cuid())
+  company             String
+  startDate           DateTime
+  endDate             DateTime
+  coverage            String
+  calibrationIncluded Boolean
+  value               Float
+  status              String
+  renewalRequested    Boolean          @default(false)
+  notes               String           @default("")
+  devices             ContractDevice[]
+}
+
+model ContractDevice {
+  contractId String
+  deviceId   String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  device     Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@id([contractId, deviceId])
+}
+
+model AppSetting {
+  key   String @id
+  value String
+}
+
+model RolePermission {
+  id         String  @id @default(cuid())
+  role       String
+  permission String
+  allowed    Boolean
+
+  @@unique([role, permission])
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  type      String
+  severity  String
+  titleEn   String
+  titleAr   String
+  bodyEn    String
+  bodyAr    String
+  href      String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  actorName String
+  actorRole String
+  action    String
+  entity    String
+  entityId  String
+  detail    String
+  createdAt DateTime @default(now())
+}
