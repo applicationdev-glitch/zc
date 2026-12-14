@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#102033"/>
+  <rect x="24" y="24" width="592" height="312" rx="12" fill="#0b1522" stroke="#1B75BC" stroke-width="3"/>
+  <text x="48" y="78" fill="#8fb7d6" font-family="Consolas, monospace" font-size="18">COBAS e 411</text>
+  <text x="48" y="150" fill="#ff5a5a" font-family="Consolas, monospace" font-size="42" font-weight="700">E-217</text>
+  <text x="48" y="196" fill="#ffffff" font-family="Consolas, monospace" font-size="28">GRIPPER FAILURE</text>
+  <text x="48" y="246" fill="#c5d4e0" font-family="Consolas, monospace" font-size="16">Sample transport stopped. Run halted.</text>
+  <text x="48" y="286" fill="#8fb7d6" font-family="Consolas, monospace" font-size="14">12 Oct 2026  08:31</text>
+</svg>

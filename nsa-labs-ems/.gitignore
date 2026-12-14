@@ -1,0 +1,11 @@
+node_modules
+dist
+.prisma
+prisma/dev.db
+prisma/dev.db-journal
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/seed/
+!public/uploads/seed/**
+*.log
+.DS_Store
