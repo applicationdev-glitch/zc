@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120" role="img" aria-label="nsa labs">
   <rect width="360" height="120" fill="#ffffff"/>
-  <text x="8" y="68" fill="#1B75BC" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700">nsa labs</text>
-  <text x="10" y="104" fill="#1B75BC" font-family="Tahoma, Arial, sans-serif" font-size="28" font-weight="600">معامل تحاليل</text>
+  <rect x="10" y="18" width="84" height="84" fill="#1B75BC"/>
+  <path d="M52 30 78 60 52 90 26 60Z" fill="#ffffff" fill-opacity="0.28"/>
+  <path d="M52 38 70 60 52 82 34 60Z" fill="none" stroke="#ffffff" stroke-width="2.4"/>
+  <path d="M52 50.5 59.5 60 52 69.5 44.5 60Z" fill="#ffffff"/>
+  <text x="108" y="64" fill="#1B75BC" font-family="Instrument Sans, sans-serif" font-size="46" font-weight="600">nsa labs</text>
+  <text x="110" y="96" fill="#0E7484" font-family="IBM Plex Sans Arabic, sans-serif" font-size="24" font-weight="600">معامل تحاليل</text>
 </svg>

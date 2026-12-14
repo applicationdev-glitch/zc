@@ -27,7 +27,7 @@ export function KpiPage() {
   const { data, error, reload } = useLoad<Report>(`/api/kpis?period=${period}`);
   const [message, setMessage] = useState("");
   return (
-    <div>
+    <div className="nsa-compose">
       <PageHeader
         title={t("kpi.title")}
         subtitle={t("kpi.subtitle")}
@@ -35,7 +35,7 @@ export function KpiPage() {
       />
       <div className="mb-4 flex flex-wrap gap-2">
         {periods.map((item) => (
-          <button key={item} type="button" className={`min-h-11 rounded-full px-3 text-sm font-semibold ${item === period ? "bg-brand text-white" : "bg-white"}`} onClick={() => setParams({ period: item })}>{item}</button>
+          <button key={item} type="button" className={`nsa-chip ${item === period ? "is-on" : ""}`} onClick={() => setParams({ period: item })}>{item}</button>
         ))}
       </div>
       {error ? <Banner tone="bad">{t(`common.error.${error}`)}</Banner> : null}
@@ -48,7 +48,7 @@ export function KpiPage() {
               <button
                 key={formula}
                 type="button"
-                className={`min-h-11 rounded-xl px-3 text-sm font-semibold ${data.formula === formula ? "bg-brand text-white" : "bg-slate-100"}`}
+                className={`nsa-chip w-full sm:w-auto ${data.formula === formula ? "is-on" : ""}`}
                 onClick={() => {
                   void api.patch("/api/settings", {
                     failureFormula: formula,

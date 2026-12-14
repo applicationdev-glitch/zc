@@ -47,14 +47,14 @@ export function DashboardPage() {
     ...data.approvals.renewals.map((row) => ({ id: row.id, title: row.company, detail: formatWhen(row.endDate, locale, false), href: "/contracts", approve: () => act(`/api/contracts/${row.id}/approve-renewal`, {}), reject: undefined as undefined | (() => void) })),
   ];
   return (
-    <div>
+    <div className="nsa-stagger nsa-compose">
       <PageHeader title={t("dash.title")} subtitle={t("dash.subtitle")} />
       {message ? <div className="mb-4"><Banner tone="ok">{message}</Banner></div> : null}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {data.tiles.map((tile) => (
-          <Link key={tile.key} to={tile.href} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-3xl font-bold text-brand">{tile.count}</div>
-            <div className="mt-1 text-sm font-semibold text-slate-700">{t(`dash.${tile.key}`)}</div>
+          <Link key={tile.key} to={tile.href} className="nsa-tile">
+            <div className="nsa-figure is-brand">{tile.count}</div>
+            <div className="nsa-tile-label">{t(`dash.${tile.key}`)}</div>
           </Link>
         ))}
       </div>
@@ -124,7 +124,7 @@ export function DashboardPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-xl font-bold">{value}</div>
+      <div className="nsa-figure is-brand">{value}</div>
       <div className="text-xs text-slate-500">{label}</div>
     </div>
   );
@@ -134,7 +134,7 @@ function KpiMini({ label, value, target, higher }: { label: string; value: numbe
   const good = value === null ? false : higher ? value >= target : value < target;
   return (
     <div className="rounded-xl bg-slate-50 p-3">
-      <div className={good ? "text-2xl font-bold text-emerald-700" : "text-2xl font-bold text-red-700"}>{formatPct(value)}</div>
+      <div className={good ? "nsa-figure text-emerald-700" : "nsa-figure text-red-700"}>{formatPct(value)}</div>
       <div className="text-sm font-semibold">{label}</div>
       <div className="text-xs text-slate-500">{target}%</div>
     </div>

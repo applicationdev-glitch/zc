@@ -37,15 +37,15 @@ export function FinancePage() {
   const { data, error } = useLoad<Finance>("/api/finance");
   if (!data) return <p className="text-sm">{error ? t(`common.error.${error}`) : t("common.loading")}</p>;
   return (
-    <div>
+    <div className="nsa-compose">
       <PageHeader title={t("fin.title")} subtitle={t("fin.subtitle")} />
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <Card><div className="text-2xl font-bold">{formatPct(data.underContractPct)}</div><div className="text-sm">{t("dash.covered")} ({data.coveredDevices}/{data.activeDevices})</div></Card>
-        <Card><div className="text-2xl font-bold">{formatNumber(data.bookValue, locale)}</div><div className="text-sm">{t("dash.book")}</div></Card>
-        <Card><div className="text-2xl font-bold">{formatNumber(data.downtimeCost, locale)}</div><div className="text-sm">{t("dash.downtimeCost")}</div></Card>
+        <Card><div className="nsa-figure is-brand">{formatPct(data.underContractPct)}</div><div className="text-sm">{t("dash.covered")} ({data.coveredDevices}/{data.activeDevices})</div></Card>
+        <Card><div className="nsa-figure is-brand">{formatNumber(data.bookValue, locale)}</div><div className="text-sm">{t("dash.book")}</div></Card>
+        <Card><div className="nsa-figure is-brand">{formatNumber(data.downtimeCost, locale)}</div><div className="text-sm">{t("dash.downtimeCost")}</div></Card>
       </div>
       <p className="mb-4 text-sm text-slate-600">{t("fin.rule")}</p>
-      <div className="space-y-3">
+      <div className="grid gap-3 xl:grid-cols-2">
         {data.rows.map((row) => {
           const device = data.devices.find((item) => item.id === row.deviceId);
           if (!device) return null;

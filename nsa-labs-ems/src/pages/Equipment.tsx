@@ -209,7 +209,7 @@ export function EquipmentDetail() {
   const device = data.device;
   const valueOf = (fieldId: string) => device.customValues.find((row) => row.fieldId === fieldId)?.value ?? "";
   return (
-    <div className="space-y-4">
+    <div className="nsa-stagger space-y-4">
       <PageHeader
         title={`${device.id} · ${label(device)}`}
         subtitle={`${label(device.unit)} · ${label(device.branch)}`}

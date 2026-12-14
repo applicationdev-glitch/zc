@@ -43,30 +43,27 @@ export function Shell() {
   const visible = links.filter((link) => can(link.perm));
   return (
     <div className="min-h-screen">
-      <div className="no-print border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Logo compact />
-            <div className="hidden sm:block">
-              <div className="text-sm font-bold text-brand">nsa labs</div>
-              <div className="text-xs text-slate-500">{t("app.name")}</div>
-            </div>
+      <header className="nsa-mast no-print">
+        <div className="nsa-mast-inner">
+          <div className="flex min-w-0 items-center gap-3">
+            <Logo compact tone="inverse" />
+            <p className="nsa-mast-sub hidden lg:block">{t("app.name")}</p>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-semibold text-brand" onClick={() => setLocale(locale === "ar" ? "en" : "ar")}>
+          <div className="nsa-tools text-sm sm:gap-2">
+            <button type="button" className="nsa-icon-btn" onClick={() => setLocale(locale === "ar" ? "en" : "ar")}>
               <Languages className="h-4 w-4" />
               {locale === "ar" ? "EN" : "ع"}
             </button>
-            <div className="text-end">
-              <div className="font-semibold">{label(me.person)}</div>
-              <div className="text-xs text-slate-500">{t(`role.${me.person.role}`)}</div>
+            <div className="nsa-who">
+              <strong>{label(me.person)}</strong>
+              <span>{t(`role.${me.person.role}`)}</span>
             </div>
-            <NavLink to="/" className="inline-flex min-h-11 items-center rounded-lg px-2 text-brand">
+            <NavLink to="/" className="nsa-icon-btn">
               {t("nav.switch")}
             </NavLink>
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-lg px-2"
+              className="nsa-icon-btn"
               onClick={() => {
                 void api.del("/api/session").then(() => refresh());
               }}
@@ -76,22 +73,22 @@ export function Shell() {
             </button>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:hidden">
+        <nav className="mx-auto flex w-full max-w-7xl gap-1 overflow-x-auto px-3 pb-3 md:hidden">
           {visible.map((link) => (
-            <NavLink key={link.to} to={link.to} className={({ isActive }) => cx("shrink-0 rounded-full px-3 py-2 text-sm font-semibold", isActive ? "bg-brand text-white" : "bg-slate-100 text-slate-700")}>
+            <NavLink key={link.to} to={link.to} className={({ isActive }) => cx("nsa-chip shrink-0", isActive && "is-active")}>
               {t(link.key)}
             </NavLink>
           ))}
         </nav>
-      </div>
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-[220px_1fr]">
-        <aside className="no-print hidden md:block">
-          <nav className="sticky top-4 space-y-1">
+      </header>
+      <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-4 md:grid-cols-[200px_1fr] md:gap-6 md:py-6 lg:max-w-7xl">
+        <aside className="nsa-side no-print hidden md:block">
+          <nav className="space-y-0.5">
             {visible.map((link) => {
               const Icon = link.icon;
               return (
-                <NavLink key={link.to} to={link.to} className={({ isActive }) => cx("flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold", isActive ? "bg-brand text-white" : "text-slate-700 hover:bg-white")}>
-                  <Icon className="h-4 w-4" />
+                <NavLink key={link.to} to={link.to} className={({ isActive }) => cx("nsa-navlink", isActive && "is-active")}>
+                  <Icon className="h-4 w-4 shrink-0" />
                   {t(link.key)}
                 </NavLink>
               );
@@ -99,7 +96,7 @@ export function Shell() {
           </nav>
         </aside>
         <main className="min-w-0">
-          {params.get("denied") ? <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{t("common.denied")}</p> : null}
+          {params.get("denied") ? <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{t("common.denied")}</p> : null}
           <Outlet />
           <Footer />
         </main>

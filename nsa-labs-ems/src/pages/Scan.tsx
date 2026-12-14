@@ -43,17 +43,17 @@ export function ScanPage() {
   const cal = [...device.calibrations].sort((a, b) => a.nextDue.localeCompare(b.nextDue))[0];
   const chemists = (directory.data?.people ?? []).filter((person) => person.role === "CHEMIST" && person.unitId === device.unitId);
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="bg-white px-4 py-4">
-        <div className="flex items-center justify-between">
-          <Logo compact />
-          <button type="button" className="min-h-11 px-2 text-sm font-semibold text-brand" onClick={() => setLocale(locale === "ar" ? "en" : "ar")}>{locale === "ar" ? "EN" : "ع"}</button>
+    <div className="nsa-bench min-h-screen">
+      <div className="nsa-mast">
+        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-4">
+          <Logo compact tone="inverse" />
+          <button type="button" className="nsa-icon-btn" onClick={() => setLocale(locale === "ar" ? "en" : "ar")}>{locale === "ar" ? "EN" : "ع"}</button>
         </div>
       </div>
       <div className="mx-auto max-w-lg space-y-4 px-4 py-4">
         <div>
-          <div className="text-sm font-semibold text-brand">{device.id}</div>
-          <h1 className="text-2xl font-bold">{label(device)}</h1>
+          <div className="nsa-kicker">{device.id}</div>
+          <h1 className="nsa-display mt-1">{label(device)}</h1>
           <p className="text-sm text-slate-600">{label(device.unit)} · {device.model} · {device.serialNumber}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Badge tone={toneFor(device.status)}>{t(`status.${device.status}`)}</Badge>
@@ -68,27 +68,27 @@ export function ScanPage() {
           <Info label={t("scan.lastCal")} value={formatWhen(cal?.lastDone, locale, false)} />
           <Info label={t("scan.nextCal")} value={formatWhen(cal?.nextDue, locale, false)} />
         </div>
-        <section className="rounded-2xl bg-white p-4 shadow-sm">
+        <section className="nsa-panel">
           <h2 className="font-bold">{t("scan.failures")}</h2>
           {device.openFailures.length === 0 ? <p className="mt-2 text-sm text-slate-500">{t("common.empty")}</p> : null}
           {device.openFailures.map((failure) => (
-            <Link key={failure.id} to={`/failures/${failure.id}`} className="mt-2 block rounded-xl bg-slate-50 p-3">
+            <Link key={failure.id} to={`/failures/${failure.id}`} className="mt-2 block min-h-14 rounded-md bg-slate-50 p-3">
               <div className="font-semibold">{failure.number}</div>
               <div className="text-sm">{failure.description}</div>
             </Link>
           ))}
         </section>
-        <section className="rounded-2xl bg-white p-4 shadow-sm">
+        <section className="nsa-panel">
           <h2 className="font-bold">{t("scan.manuals")}</h2>
           {device.manuals.map((manual) => (
-            <Link key={manual.id} to={`/manuals/${manual.id}`} className="mt-2 block min-h-11 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold">
+            <Link key={manual.id} to={`/manuals/${manual.id}`} className="mt-2 block min-h-14 rounded-md border border-slate-200 px-3 py-3 text-sm font-semibold">
               {label(manual)}
             </Link>
           ))}
         </section>
         {canReport ? <ButtonLink to={`/failures/new?device=${device.id}`} tone="danger" className="w-full text-base">{t("scan.report")}</ButtonLink> : null}
         {!me ? (
-          <section className="rounded-2xl bg-white p-4 shadow-sm">
+          <section className="nsa-panel">
             <h2 className="font-bold">{t("scan.signin")}</h2>
             <div className="mt-3 space-y-2">
               {chemists.map((person) => (
@@ -108,7 +108,7 @@ export function ScanPage() {
             </div>
           </section>
         ) : null}
-        {me && can("equipment.view") && !outside ? <Link className="block text-center text-sm font-semibold text-brand" to={`/equipment/${device.id}`}>{t("eq.identity")}</Link> : null}
+        {me && can("equipment.view") && !outside ? <Link className="flex min-h-11 items-center justify-center text-sm font-semibold text-brand" to={`/equipment/${device.id}`}>{t("eq.identity")}</Link> : null}
         <Footer />
       </div>
     </div>
@@ -117,7 +117,7 @@ export function ScanPage() {
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white p-3 shadow-sm">
+    <div className="nsa-bench-stat">
       <div className="text-xs text-slate-500">{label}</div>
       <div className="font-semibold">{value}</div>
     </div>

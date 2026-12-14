@@ -20,15 +20,15 @@ export function LoginPage() {
 
   const people = [...(data?.people ?? [])].sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role) || a.nameEn.localeCompare(b.nameEn));
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto flex max-w-5xl flex-col px-4 py-8">
+    <div className="nsa-gate">
+      <div className="nsa-sheet">
         <div className="mb-6 flex items-start justify-between gap-4">
           <Logo />
           <button type="button" className="min-h-11 rounded-lg px-3 text-sm font-semibold text-brand" onClick={() => setLocale(locale === "ar" ? "en" : "ar")}>
             {locale === "ar" ? t("lang.en") : t("lang.ar")}
           </button>
         </div>
-        <h1 className="text-3xl font-bold text-slate-900">{t("login.title")}</h1>
+        <h1 className="nsa-display">{t("login.title")}</h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-600">{t("app.tagline")}</p>
         <p className="mt-1 text-sm font-semibold text-brand">{t("app.hotline")}</p>
         <p className="mt-4 text-sm text-slate-600">{t("login.help")}</p>
@@ -40,7 +40,7 @@ export function LoginPage() {
               key={person.id}
               type="button"
               disabled={busy === person.id}
-              className="min-h-[88px] rounded-2xl border border-slate-200 bg-white p-4 text-start shadow-sm hover:border-brand"
+              className="nsa-person"
               onClick={() => {
                 setBusy(person.id);
                 void api
@@ -51,7 +51,7 @@ export function LoginPage() {
                   .finally(() => setBusy(""));
               }}
             >
-              <div className="text-xs font-bold uppercase tracking-wide text-brand">{t(`role.${person.role}`)}</div>
+              <div className="nsa-kicker">{t(`role.${person.role}`)}</div>
               <div className="mt-1 text-base font-bold">{label(person)}</div>
               <div className="text-xs text-slate-500">{locale === "ar" ? person.unitAr : person.unitEn}</div>
             </button>
